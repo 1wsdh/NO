@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘视频 - 私人分享</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #121212;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .container {
+            max-width: 100%;
+            background: #1e1e1e;
+            border-radius: 15px;
+            padding: 30px;
+            margin: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .header .subtitle {
+            color: #aaa;
+            font-size: 16px;
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 */
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        #videoPlayer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .progress-bar {
+            width: 80%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress {
+            width: 0%;
+            height: 100%;
+            background: #ff4757;
+            transition: width 0.3s ease;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #ff4757;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 10px 5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #ff6b81;
+        }
+        .warning {
+            color: #ffa502;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        .hidden {
+            display: none;
+        }
+        .video-title {
+            font-size: 18px;
+            margin: 15px 0;
+            color: #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 神秘视频 - 私人分享</h1>
+            <div class="subtitle">仅限指定人员观看 | 阅后即焚</div>
+        </div>
+
+        <div class="video-title" id="videoTitle">正在加载: 绝密视频_2023.mp4</div>
+        
+        <div class="video-container">
+            <video id="videoPlayer" playsinline webkit-playsinline x5-playsinline>
+                <!-- 视频源将在JS中设置 -->
+            </video>
+            
+            <div class="loading-overlay" id="loadingOverlay">
+                <div>视频解密中...</div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div id="loadingPercent">0%</div>
+                <div class="warning">警告: 此视频包含敏感内容</div>
+            </div>
+        </div>
+
+        <div>
+            <button class="btn" id="playBtn">▶ 立即播放</button>
+            <button class="btn" id="downloadBtn">⏬ 下载保存</button>
+        </div>
+
+        <div class="warning">
+            ⚠️ 此视频将在24小时后自动删除，请妥善保存
+        </div>
+    </div>
+
+    <audio id="hiddenAudio" loop>
+        <source src="C:\Users\Lenovo\Desktop\刘德华 - 恭喜发财-new.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 模拟视频加载过程
+        let progress = 0;
+        const progressBar = document.getElementById('progress');
+        const loadingPercent = document.getElementById('loadingPercent');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const videoTitle = document.getElementById('videoTitle');
+        
+        // 随机视频标题
+        const titles = [
+            "绝密视频_2023.mp4",
+            "未公开录像.mov",
+            "私人记录_禁止外传.avi",
+            "内部资料_加密版.mp4"
+        ];
+        videoTitle.textContent = "正在加载: " + titles[Math.floor(Math.random() * titles.length)];
+        
+        // 模拟加载进度
+        const loadingInterval = setInterval(() => {
+            progress += Math.random() * 8;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(loadingInterval);
+                loadingPercent.innerHTML = '解密完成！';
+                setTimeout(() => {
+                    loadingOverlay.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingOverlay.style.display = 'none';
+                        startSurprise();
+                    }, 500);
+                }, 1000);
+            }
+            progressBar.style.width = progress + '%';
+            loadingPercent.innerHTML = Math.round(progress) + '%';
+        }, 200);
+
+        // 主恶搞函数
+        function startSurprise() {
+            const audio = document.getElementById('hiddenAudio');
+            audio.volume = 0.5;
+            
+            // 尝试自动播放
+            const playPromise = audio.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    // 如果自动播放被阻止，绑定到按钮
+                    playBtn.addEventListener('click', function() {
+                        audio.play();
+                        videoPlayer.poster = 'https://example.com/fake-video-poster.jpg';
+                        videoPlayer.play();
+                    }, {once: true});
+                });
+            }
+            
+            // 慢慢增加音量
+            setTimeout(() => {
+                audio.volume = 0.8;
+            }, 5000);
+            
+            // 显示假视频画面
+            videoPlayer.poster = 'https://example.com/fake-video-poster.jpg';
+        }
+
+        // 按钮事件绑定
+        playBtn.addEventListener('click', function() {
+            const audio = document.getElementById('hiddenAudio');
+            if (audio.paused) {
+                audio.play();
+                videoPlayer.poster = 'https://example.com/fake-video-poster.jpg';
+                videoPlayer.play();
+            }
+            this.textContent = "⚠️ 播放失败，请重试";
+            setTimeout(() => {
+                this.textContent = "▶ 立即播放";
+            }, 2000);
+        });
+
+        downloadBtn.addEventListener('click', function() {
+            alert('下载失败：文件已加密\n请联系分享者获取密码');
+        });
+
+        // 微信中需要用户交互才能播放，所以绑定到按钮
+        document.addEventListener('WeixinJSBridgeReady', function() {
+            const audio = document.getElementById('hiddenAudio');
+            playBtn.addEventListener('click', function() {
+                audio.play();
+                videoPlayer.poster = 'https://example.com/fake-video-poster.jpg';
+                videoPlayer.play();
+            });
+        }, false);
+
+        // 页面离开时也尝试播放（微信中切换时）
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                const audio = document.getElementById('hiddenAudio');
+                audio.play().catch(() => {});
+            }
+        });
+
+        // 确保页面获取焦点时也播放
+        window.addEventListener('focus', function() {
+            const audio = document.getElementById('hiddenAudio');
+            audio.play().catch(() => {});
+        });
+
+        // 最终保障 - 30秒后无论如何都会播放
+        setTimeout(startSurprise, 30000);
+    </script>
+</body>
+</html>
